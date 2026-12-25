@@ -64,3 +64,22 @@ it('limits each visitor to 60 requests a minute', function () {
 
     callMcp('ping')->assertTooManyRequests();
 });
+
+it('does not let a visitor avoid the limit with a fake address', function () {
+    foreach (range(1, 60) as $number) {
+        $this->withHeader('X-Forwarded-For', "203.0.113.{$number}");
+        callMcp('ping')->assertOk();
+    }
+
+    $this->withHeader('X-Forwarded-For', '203.0.113.61');
+    callMcp('ping')->assertTooManyRequests();
+});
+
+it('counts each visitor separately', function () {
+    foreach (range(1, 60) as $ignored) {
+        callMcp('ping')->assertOk();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+    callMcp('ping')->assertOk();
+});
