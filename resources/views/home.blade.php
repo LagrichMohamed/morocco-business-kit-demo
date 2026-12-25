@@ -20,6 +20,8 @@
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ __('home.lead') }}">
     <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
