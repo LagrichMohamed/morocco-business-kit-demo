@@ -32,3 +32,13 @@ Run `npm run dev` in a second terminal while you change the design.
 ```bash
 composer test
 ```
+
+## Deploy
+
+`deploy.sh` builds the committed code, uploads it to Hostinger and keeps the app outside `public_html`. Copy `.deploy.env.example` to `.deploy.env`, fill it in, then run:
+
+```bash
+bash deploy.sh
+```
+
+The server's `.env` is created on the first deploy and kept after that. Each deploy backs up `public_html` to `backups/` and keeps the last version of the app in `app-previous/`.
