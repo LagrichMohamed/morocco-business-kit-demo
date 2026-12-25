@@ -35,3 +35,15 @@ it('shows the public MCP address only in production', function () {
 
     $this->get('/')->assertSee(route('mcp'));
 });
+
+it('describes the page for search engines and shared links', function () {
+    $title = 'Vérifier un ICE ou un RIB marocain | morocco-business-kit';
+
+    $this->get('/')
+        ->assertSee("<title>{$title}</title>", false)
+        ->assertSee('<meta property="og:title" content="'.$title.'">', false)
+        ->assertSee('<meta property="og:image" content="'.asset('og-image.png').'">', false)
+        ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
+
+    expect(getimagesize(public_path('og-image.png')))->toMatchArray([0 => 1200, 1 => 630]);
+});

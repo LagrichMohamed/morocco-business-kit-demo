@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ __('home.lead') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="morocco-business-kit">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:url" content="{{ route('home') }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ __('home.lead') }}">
+    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Carnet de factures avec l’ICE d’exemple 999000001000075 et un tampon bleu « BIEN FORMÉ »">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ __('home.lead') }}">
+    <meta name="twitter:image" content="{{ asset('og-image.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
