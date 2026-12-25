@@ -1,9 +1,10 @@
+@php($title = 'Vérifier un ICE ou un RIB marocain | morocco-business-kit')
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="ltr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Carnet ICE et RIB</title>
+    <title>{{ $title }}</title>
     <meta name="description" content="{{ __('home.lead') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
