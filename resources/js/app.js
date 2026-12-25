@@ -1,1 +1,320 @@
-//
+import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
+import { calculateTva, formatAmount, parseAmount } from './tva.js';
+
+const element = (id) => document.getElementById(id);
+const { texts, banks } = JSON.parse(element('page-data').textContent);
+
+const tabs = ['ice', 'rib', 'tva'];
+const sheetColors = { ice: 'var(--white-sheet)', rib: 'var(--mint-sheet)', tva: 'var(--yellow-sheet)' };
+const longestInput = 34;
+
+const numbers = { ice: formats.ice.good, rib: formats.rib.good };
+const input = element('number');
+
+let locale = storedLocale();
+let tab = 'ice';
+let hadOtherCharacters = false;
+let stampShown = '';
+
+function storedLocale() {
+    try {
+        const stored = localStorage.getItem('locale');
+
+        return Object.hasOwn(texts, stored) ? stored : 'fr';
+    } catch {
+        return 'fr';
+    }
+}
+
+function storeLocale() {
+    try {
+        localStorage.setItem('locale', locale);
+    } catch {
+        // Private browsing can block storage. The language still changes for this visit.
+    }
+}
+
+function fill(text, values) {
+    return Object.entries(values).reduce((filled, [name, value]) => filled.replace(`:${name}`, value), text);
+}
+
+function setText(id, text) {
+    if (element(id).textContent !== text) {
+        element(id).textContent = text;
+    }
+}
+
+function messageFor(state, digits) {
+    const text = texts[locale];
+    const { length } = formats[tab];
+
+    if (state === 'ok') {
+        return text.ok[tab];
+    }
+
+    if (state === 'typing') {
+        const missing = length - digits.length;
+
+        return fill(missing === 1 ? text.typing_one : text.typing_many, { count: missing });
+    }
+
+    if (state === 'long') {
+        return fill(text.long, { count: digits.length, total: length });
+    }
+
+    return text[state];
+}
+
+function noteFor(state) {
+    const text = texts[locale];
+
+    if (state === 'ok') {
+        return text.ok_note[tab];
+    }
+
+    if (hadOtherCharacters) {
+        return text.other_characters;
+    }
+
+    return state === 'bad' ? text.bad_note : '';
+}
+
+const penCircle = '<svg class="pen-circle" viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" d="M58 3C22-1 2 14 3 33c1 18 26 26 52 24 27-2 43-14 42-31C96 9 70 1 40 7" fill="none" stroke="var(--pen)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+
+function stampSvg(title, key) {
+    return `<svg viewBox="0 0 300 140" class="stamp h-auto w-full" role="img" aria-label="${title}"><g filter="url(#worn-ink)" fill="none" stroke="currentColor"><rect x="6" y="6" width="288" height="128" rx="10" stroke-width="6"/><rect x="16" y="16" width="268" height="108" rx="4" stroke-width="2"/><g fill="currentColor" stroke="none" text-anchor="middle" font-family="Archivo Variable,Cairo Variable,sans-serif"><text x="150" y="76" font-size="${locale === 'ar' ? 40 : 50}" font-weight="900" style="font-variation-settings:'wdth' 62;font-stretch:62%">${title}</text><path d="M34 90h232v2H34z"/><text x="150" y="113" font-size="17" font-weight="700">${key}</text></g></g></svg>`;
+}
+
+function renderCells(state, digits) {
+    const { groups, length, rowWidth, narrowRowWidth } = formats[tab];
+    const isFocused = document.activeElement === input;
+    const active = isFocused ? Math.min(input.selectionStart ?? digits.length, length - 1) : -1;
+    let index = 0;
+
+    element('cells').style.cssText = `--row-width:${rowWidth};--narrow-row-width:${narrowRowWidth}`;
+    element('cells').innerHTML = groups.map(([name, size]) => {
+        const cells = Array.from({ length: size }, () => {
+            const position = index++;
+
+            return `<span class="cell${position === active ? ' is-active' : ''}" data-index="${position}">${digits[position] ?? ''}</span>`;
+        }).join('');
+        const circle = name === 'key' && state === 'bad' ? penCircle : '';
+
+        return `<div class="cell-group"><div class="cell-row">${cells}${circle}</div><span class="text-soft text-center text-[14px]" lang="${locale}">${texts[locale].groups[name]}</span></div>`;
+    }).join('');
+}
+
+function renderBankDetails(state, digits) {
+    if (tab !== 'rib' || state !== 'ok') {
+        element('bank-details').innerHTML = '';
+
+        return;
+    }
+
+    const text = texts[locale];
+    const row = (name, value, font) => `<div class="flex flex-wrap gap-x-3"><dt class="w-16 text-soft">${name}</dt><dd class="${font} font-bold" dir="ltr">${value}</dd></div>`;
+
+    element('bank-details').innerHTML = row(text.bank, banks[digits.slice(0, 3)] ?? text.unknown_bank, 'font-sans')
+        + row('IBAN', ibanFor(digits), 'font-type');
+}
+
+function renderStamp(state, digits) {
+    const wanted = state === 'ok' ? `${locale} ${tab} ${digits}` : '';
+
+    if (wanted === stampShown) {
+        return;
+    }
+
+    const text = texts[locale];
+    stampShown = wanted;
+    element('stamp').innerHTML = wanted
+        ? `<div class="stamp-hit">${stampSvg(text.stamp, fill(text.stamp_key, { key: digits.slice(-2) }))}</div>`
+        : '';
+}
+
+function renderNumber() {
+    const text = texts[locale];
+    const digits = numbers[tab];
+    const state = stateOf(tab, digits);
+
+    renderCells(state, digits);
+    setText('number-label', text.label[tab]);
+    setText('digit-count', fill(text.digit_count, { count: digits.length, total: formats[tab].length }));
+    setText('message', messageFor(state, digits));
+    element('message').style.color = ['bad', 'long', 'zero'].includes(state) ? 'var(--pen)' : '';
+    setText('note', noteFor(state));
+    renderBankDetails(state, digits);
+    renderStamp(state, digits);
+}
+
+function renderTva() {
+    const from = document.querySelector('[name=from]:checked').value;
+    const rate = document.querySelector('[name=rate]:checked').value;
+    const centimes = parseAmount(element('amount').value);
+    const totals = centimes === null ? null : calculateTva(centimes, from, rate);
+
+    setText('total-rate', `${rate} %`);
+    setText('amount-error', totals ? '' : texts[locale].amount_error);
+
+    for (const name of ['ht', 'tva', 'ttc']) {
+        setText(`total-${name}`, totals ? formatAmount(totals[name]) : '–');
+    }
+}
+
+function renderTexts() {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('[data-text]').forEach((node) => {
+        node.textContent = texts[locale][node.dataset.text];
+    });
+    document.querySelectorAll('[data-copy] button').forEach((button) => {
+        button.ariaLabel = texts[locale].copy;
+    });
+    document.querySelectorAll('[data-locale]').forEach((button) => {
+        button.ariaPressed = String(button.dataset.locale === locale);
+    });
+}
+
+function renderSheets() {
+    const [middle, back] = tabs.filter((name) => name !== tab);
+
+    element('sheet').style.background = sheetColors[tab];
+    element('sheet-middle').style.background = sheetColors[middle];
+    element('sheet-back').style.background = sheetColors[back];
+    element('sheet').setAttribute('aria-labelledby', `tab-${tab}`);
+
+    document.querySelectorAll('[data-tab]').forEach((button) => {
+        const isOpen = button.dataset.tab === tab;
+
+        button.ariaSelected = String(isOpen);
+        button.tabIndex = isOpen ? 0 : -1;
+        button.style.transform = isOpen ? '' : 'translateY(5px)';
+    });
+
+    element('number-panel').hidden = tab === 'tva';
+    element('tva-panel').hidden = tab !== 'tva';
+}
+
+function render() {
+    renderTexts();
+    renderSheets();
+
+    if (tab === 'tva') {
+        renderTva();
+
+        return;
+    }
+
+    input.value = numbers[tab];
+    renderNumber();
+}
+
+function setNumber(digits) {
+    numbers[tab] = digits;
+    hadOtherCharacters = false;
+    input.value = digits;
+    renderNumber();
+}
+
+function openTab(name) {
+    tab = name;
+    hadOtherCharacters = false;
+    stampShown = '';
+    render();
+}
+
+element('languages').addEventListener('click', (event) => {
+    const chosen = event.target.closest('[data-locale]');
+
+    if (!chosen) {
+        return;
+    }
+
+    locale = chosen.dataset.locale;
+    storeLocale();
+    render();
+});
+
+element('tabs').addEventListener('click', (event) => {
+    const chosen = event.target.closest('[data-tab]');
+
+    if (chosen) {
+        openTab(chosen.dataset.tab);
+    }
+});
+
+element('tabs').addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+
+    if (!step) {
+        return;
+    }
+
+    const direction = locale === 'ar' ? -step : step;
+
+    openTab(tabs[(tabs.indexOf(tab) + direction + tabs.length) % tabs.length]);
+    element(`tab-${tab}`).focus();
+});
+
+input.addEventListener('input', () => {
+    const typed = input.value;
+    const cleaned = cleanDigits(typed);
+    const cursor = cleanDigits(typed.slice(0, input.selectionStart)).digits.length;
+
+    numbers[tab] = cleaned.digits.slice(0, longestInput);
+    hadOtherCharacters = cleaned.hadOtherCharacters;
+    input.value = numbers[tab];
+    input.setSelectionRange(cursor, cursor);
+    renderNumber();
+});
+
+input.addEventListener('focus', renderNumber);
+input.addEventListener('blur', renderNumber);
+document.addEventListener('selectionchange', () => {
+    if (document.activeElement === input) {
+        renderNumber();
+    }
+});
+
+element('cells').addEventListener('mousedown', (event) => {
+    event.preventDefault();
+
+    const cell = event.target.closest('[data-index]');
+    const end = numbers[tab].length;
+    const start = cell ? Math.min(Number(cell.dataset.index), end) : end;
+
+    input.focus();
+    input.setSelectionRange(start, Math.min(start + 1, end));
+});
+
+element('example-good').addEventListener('click', () => setNumber(formats[tab].good));
+element('example-bad').addEventListener('click', () => setNumber(formats[tab].bad));
+element('clear').addEventListener('click', () => {
+    setNumber('');
+    input.focus();
+});
+
+element('tva-panel').addEventListener('input', renderTva);
+
+document.querySelectorAll('[data-copy]').forEach((line) => {
+    const source = line.querySelector('[data-copy-source]');
+    const button = line.querySelector('button');
+    const showCopied = (copied) => {
+        button.querySelector('[data-icon=copy]').classList.toggle('hidden', copied);
+        button.querySelector('[data-icon=check]').classList.toggle('hidden', !copied);
+        button.ariaLabel = copied ? texts[locale].copied : texts[locale].copy;
+    };
+
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(source.textContent);
+            showCopied(true);
+            setTimeout(() => showCopied(false), 1600);
+        } catch {
+            getSelection().selectAllChildren(source);
+        }
+    });
+});
+
+render();
