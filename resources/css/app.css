@@ -1,9 +1,235 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/cairo/wght.css';
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@theme inline {
+    --color-desk: var(--desk);
+    --color-ondesk: var(--ondesk);
+    --color-white-sheet: var(--white-sheet);
+    --color-mint-sheet: var(--mint-sheet);
+    --color-yellow-sheet: var(--yellow-sheet);
+    --color-ink: var(--ink);
+    --color-soft: var(--soft);
+    --color-stamp: var(--stamp);
+    --color-pen: var(--pen);
+    --color-carbon: var(--carbon);
+    --color-oncarbon: var(--oncarbon);
+    --font-sans: 'Archivo Variable', 'Cairo Variable', Arial, sans-serif;
+    --font-type: 'Courier Prime', 'Courier New', monospace;
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+        --desk: light-dark(#9cc3ea, #17335c);
+        --ondesk: light-dark(#10204a, #e8f1fc);
+        --white-sheet: light-dark(#fefefb, #e8e9e4);
+        --mint-sheet: light-dark(#cdebd6, #b3d3bd);
+        --yellow-sheet: light-dark(#fbeeb0, #e4d694);
+        --pen: light-dark(#b3140c, #8f0e08);
+        --carbon: light-dark(#14265c, #0c1838);
+        --oncarbon: #e6eeff;
+        --stamp: #1f3fae;
+        --ink: #1b1c28;
+        --soft: #474a5c;
+        --rule: #1b1c2840;
+    }
+
+    * {
+        min-width: 0;
+    }
+
+    body {
+        background: var(--desk);
+        color: var(--ondesk);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        overflow-x: clip;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--stamp);
+        outline-offset: 3px;
+    }
+}
+
+.gutter {
+    padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+
+.gutter > * {
+    max-width: 1080px;
+    margin-inline: auto;
+}
+
+.narrow {
+    font-stretch: 62%;
+    font-variation-settings: 'wdth' 62;
+}
+
+[lang='ar'] .narrow {
+    font-family: 'Cairo Variable', sans-serif;
+    line-height: 1.25;
+}
+
+.on-desk :focus-visible {
+    outline-color: currentColor;
+}
+
+.sheet :focus-visible {
+    outline-color: var(--stamp);
+}
+
+.book {
+    position: relative;
+}
+
+.sheet-behind {
+    position: absolute;
+    inset: 0;
+    box-shadow: 0 1px 0 #0003;
+}
+
+.sheet {
+    position: relative;
+    box-shadow: 0 18px 30px -18px #0009, 0 1px 0 #0003;
+    padding-block: clamp(20px, 3vw, 34px);
+    padding-inline: clamp(16px, 6vw, 84px) clamp(16px, 4vw, 44px);
+}
+
+.sheet::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: clamp(4px, 3.6vw, 50px);
+    border-inline-start: 2px dashed var(--rule);
+}
+
+.holes {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 15px;
+    width: 16px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
+.holes i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--desk);
+    box-shadow: inset 0 2px 2px #0006;
+}
+
+@media (min-width: 900px) {
+    .holes {
+        display: flex;
+    }
+}
+
+@media (max-width: 899px) {
+    .sheet {
+        padding-inline: 16px;
+    }
+
+    .sheet::before {
+        display: none;
+    }
+}
+
+.cells-container {
+    container-type: inline-size;
+}
+
+.cells {
+    --size: min(50px, calc(100cqw / var(--row-width)));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px calc(var(--size) * 0.42);
+    cursor: text;
+}
+
+.cell-group {
+    display: grid;
+    gap: 6px;
+}
+
+.cell-row {
+    display: flex;
+    position: relative;
+}
+
+.cell {
+    width: var(--size);
+    height: calc(var(--size) * 1.32);
+    border: 1.5px solid var(--ink);
+    border-inline-end-width: 0;
+    display: grid;
+    place-items: center;
+    font: 700 calc(var(--size) * 0.86) / 1 var(--font-type);
+    background: #fff6;
+    padding-top: 0.12em;
+}
+
+.cell:last-of-type {
+    border-right-width: 1.5px;
+}
+
+.cell.is-active {
+    background: color-mix(in srgb, var(--stamp) 22%, transparent);
+    box-shadow: inset 0 -3px var(--stamp);
+}
+
+@media (max-width: 699px) {
+    .cells {
+        --size: min(34px, calc(100cqw / var(--narrow-row-width)));
+    }
+}
+
+.pen-circle {
+    position: absolute;
+    inset: -9px -13px -11px;
+    width: calc(100% + 26px);
+    height: calc(100% + 20px);
+    overflow: visible;
+    pointer-events: none;
+}
+
+.stamp {
+    color: var(--stamp);
+    rotate: -7deg;
+    mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stamp-hit {
+        animation: stamp-hit 0.17s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    .pen-circle path {
+        stroke-dasharray: 1;
+        animation: pen-draw 0.35s ease-out;
+    }
+
+    @keyframes stamp-hit {
+        from {
+            scale: 1.5;
+            opacity: 0;
+        }
+    }
+
+    @keyframes pen-draw {
+        from {
+            stroke-dashoffset: 1;
+        }
+    }
 }
