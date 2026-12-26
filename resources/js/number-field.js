@@ -47,3 +47,49 @@ export function readEdit(previousDigits, value, caret, inputType) {
 
     return { digits: digits.slice(0, longestInput), before, hadOtherCharacters: cleaned.hadOtherCharacters };
 }
+
+/** Browsers lose their own undo history when a page rewrites the text of a field, so the field keeps one. */
+export function createHistory(digits) {
+    const states = [{ digits, before: digits.length }];
+    let current = 0;
+
+    return {
+        moveCaret(before) {
+            states[current].before = before;
+        },
+
+        add(state) {
+            if (state.digits !== states[current].digits) {
+                current++;
+                states.splice(current, states.length, state);
+            }
+        },
+
+        undo() {
+            current = Math.max(current - 1, 0);
+
+            return states[current];
+        },
+
+        redo() {
+            current = Math.min(current + 1, states.length - 1);
+
+            return states[current];
+        },
+    };
+}
+
+export function historyStepOf({ key, code, ctrlKey, metaKey, altKey, shiftKey }) {
+    if (altKey || ctrlKey === metaKey) {
+        return null;
+    }
+
+    // On an Arabic keyboard the key is not a Latin letter, so its place on the keyboard counts.
+    const letter = /^[a-z]$/i.test(key) ? key.toLowerCase() : { KeyZ: 'z', KeyY: 'y' }[code];
+
+    if (letter === 'z') {
+        return shiftKey ? 'redo' : 'undo';
+    }
+
+    return letter === 'y' && ctrlKey ? 'redo' : null;
+}

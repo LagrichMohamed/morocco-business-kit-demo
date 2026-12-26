@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { caretAfter, groupDigits, readEdit } from '../../resources/js/number-field.js';
+import { caretAfter, createHistory, groupDigits, historyStepOf, readEdit } from '../../resources/js/number-field.js';
 
 const ice = '999000001000075';
 
@@ -34,4 +34,52 @@ test('reads a pasted number with spaces, dots or hyphens', () => {
 test('deletes a digit when only the space between two groups was deleted', () => {
     assert.deepEqual(readEdit(ice, '9990000010000 75', 9, 'deleteContentBackward'), { digits: '99900000000075', before: 8, hadOtherCharacters: false });
     assert.deepEqual(readEdit(ice, '9990000010000 75', 9, 'deleteContentForward'), { digits: '99900000100075', before: 9, hadOtherCharacters: false });
+});
+
+test('undoes and redoes one edit at a time', () => {
+    const history = createHistory('');
+
+    history.add({ digits: '9', before: 1 });
+    history.add({ digits: '99', before: 2 });
+
+    assert.equal(history.undo().digits, '9');
+    assert.equal(history.undo().digits, '');
+    assert.equal(history.undo().digits, '');
+    assert.equal(history.redo().digits, '9');
+    assert.equal(history.redo().digits, '99');
+    assert.equal(history.redo().digits, '99');
+});
+
+test('forgets what was undone after a new edit', () => {
+    const history = createHistory('1');
+
+    history.add({ digits: '12', before: 2 });
+    history.undo();
+    history.add({ digits: '13', before: 2 });
+
+    assert.equal(history.redo().digits, '13');
+    assert.equal(history.undo().digits, '1');
+});
+
+test('puts the caret back where the edit started', () => {
+    const history = createHistory('123');
+
+    history.moveCaret(1);
+    history.add({ digits: '1923', before: 2 });
+    history.add({ digits: '1923', before: 4 });
+
+    assert.deepEqual(history.undo(), { digits: '123', before: 1 });
+});
+
+test('knows the undo and redo keys', () => {
+    const press = (keys) => historyStepOf({ ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...keys });
+
+    assert.equal(press({ key: 'z', ctrlKey: true }), 'undo');
+    assert.equal(press({ key: 'z', metaKey: true }), 'undo');
+    assert.equal(press({ key: 'Z', ctrlKey: true, shiftKey: true }), 'redo');
+    assert.equal(press({ key: 'y', ctrlKey: true }), 'redo');
+    assert.equal(press({ key: 'ئ', code: 'KeyZ', ctrlKey: true }), 'undo');
+    assert.equal(press({ key: 'w', code: 'KeyZ', ctrlKey: true }), null);
+    assert.equal(press({ key: 'z' }), null);
+    assert.equal(press({ key: 'z', ctrlKey: true, altKey: true }), null);
 });

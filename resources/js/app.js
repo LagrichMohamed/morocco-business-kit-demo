@@ -1,6 +1,6 @@
 import { createInvoiceTab } from './invoice-tab.js';
-import { caretAfter, groupDigits, readEdit } from './number-field.js';
-import { formats, ibanFor, stateOf } from './numbers.js';
+import { caretAfter, createHistory, groupDigits, historyStepOf, readEdit } from './number-field.js';
+import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
 import { calculateStampDuty, calculateTva, calculateWithholding, formatAmount, parseAmount } from './tva.js';
 import { amountInWords } from './words.js';
 
@@ -17,6 +17,7 @@ const sheetColors = {
 };
 
 const numbers = { ice: formats.ice.good, rib: formats.rib.good };
+const histories = { ice: createHistory(numbers.ice), rib: createHistory(numbers.rib) };
 const input = element('number');
 
 let locale = storedLocale();
@@ -269,6 +270,7 @@ function render() {
 
 function setNumber(digits) {
     numbers[tab] = digits;
+    histories[tab].add({ digits, before: digits.length });
     hadOtherCharacters = false;
     input.value = groupDigits(tab, digits);
     renderNumber();
@@ -314,21 +316,49 @@ element('tabs').addEventListener('keydown', (event) => {
     element(`tab-${tab}`).focus();
 });
 
-input.addEventListener('input', (event) => {
-    const edit = readEdit(numbers[tab], input.value, input.selectionStart, event.inputType);
-    const grouped = groupDigits(tab, edit.digits);
+function showEdit({ digits, before, hadOtherCharacters: removedCharacters = false }) {
+    const grouped = groupDigits(tab, digits);
 
-    numbers[tab] = edit.digits;
-    hadOtherCharacters = edit.hadOtherCharacters;
+    numbers[tab] = digits;
+    hadOtherCharacters = removedCharacters;
 
     if (input.value !== grouped) {
-        const caret = caretAfter(grouped, edit.before);
+        const caret = caretAfter(grouped, before);
 
         input.value = grouped;
         input.setSelectionRange(caret, caret);
     }
 
     renderNumber();
+}
+
+input.addEventListener('beforeinput', () => {
+    histories[tab].moveCaret(cleanDigits(input.value.slice(0, input.selectionEnd)).digits.length);
+});
+
+input.addEventListener('input', (event) => {
+    // Undo can also come from a menu or a gesture, without a key.
+    const step = { historyUndo: 'undo', historyRedo: 'redo' }[event.inputType];
+
+    if (step) {
+        showEdit(histories[tab][step]());
+
+        return;
+    }
+
+    const edit = readEdit(numbers[tab], input.value, input.selectionStart, event.inputType);
+
+    histories[tab].add({ digits: edit.digits, before: edit.before });
+    showEdit(edit);
+});
+
+input.addEventListener('keydown', (event) => {
+    const step = historyStepOf(event);
+
+    if (step) {
+        event.preventDefault();
+        showEdit(histories[tab][step]());
+    }
 });
 
 // The page opens with an example. The first click selects all of it, so typing or pasting replaces it.
