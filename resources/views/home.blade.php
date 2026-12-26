@@ -1,4 +1,3 @@
-@use(LagrichMohamed\MoroccoBusinessKit\InvoiceCondition)
 @php($title = 'Vérifier un ICE ou un RIB marocain | morocco-business-kit')
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="ltr">
@@ -121,47 +120,43 @@
                                     <div class="bg-ink text-yellow-sheet flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-4"><span class="font-bold">Total TTC</span><output class="font-type text-[clamp(28px,5vw,42px)] font-bold leading-none" id="total-ttc" dir="ltr"></output></div>
                                 </div>
                                 <p class="mt-4" id="total-words" lang="fr" dir="ltr"></p>
+                                <details class="mt-5 border-y border-ink">
+                                    <summary class="min-h-11 cursor-pointer py-2.5 font-bold" data-text="withholding">{{ __('home.withholding') }}</summary>
+                                    <div class="grid gap-4 pt-1 pb-4" id="withholding">
+                                        <p class="text-soft" data-text="withholding_note">{{ __('home.withholding_note') }}</p>
+                                        @foreach($withholdings as $tax => $cases)
+                                            <fieldset class="flex flex-wrap gap-2">
+                                                <legend class="mb-1 font-semibold" data-text="withholding_{{ $tax }}">{{ __("home.withholding_{$tax}") }}</legend>
+                                                @foreach($cases as $case)
+                                                    <x-choice name="withholding_{{ $tax }}" :value="$case['value']" :checked="$loop->first"><span class="py-2 leading-snug" data-withholding="{{ $case['value'] }}">{{ $case['labels'][app()->getLocale()] }}</span></x-choice>
+                                                @endforeach
+                                                <x-choice name="withholding_{{ $tax }}" value=""><span data-text="withholding_none">{{ __('home.withholding_none') }}</span></x-choice>
+                                            </fieldset>
+                                        @endforeach
+                                        <dl class="border-2 border-ink">
+                                            @foreach($withholdings as $tax => $cases)
+                                                <x-amount-row text="withholding_{{ $tax }}" id="withheld-{{ $tax }}" />
+                                            @endforeach
+                                            <x-amount-row text="net_to_pay" id="net-to-pay" />
+                                        </dl>
+                                    </div>
+                                </details>
+                                <details class="border-b border-ink">
+                                    <summary class="min-h-11 cursor-pointer py-2.5 font-bold" data-text="cash">{{ __('home.cash') }}</summary>
+                                    <div class="grid gap-4 pt-1 pb-4">
+                                        <p class="text-soft" data-text="cash_note">{{ __('home.cash_note') }}</p>
+                                        <dl class="border-2 border-ink">
+                                            <x-amount-row text="stamp_duty" id="stamp-duty" />
+                                        </dl>
+                                    </div>
+                                </details>
                             </div>
                         </div>
                         <p class="mt-6 max-w-[64ch] text-soft" data-text="tva_note">{{ __('home.tva_note') }}</p>
                     </div>
 
                     <div id="invoice-panel" hidden>
-                        <h2 class="narrow text-3xl font-extrabold" data-text="invoice_title">{{ __('home.invoice_title') }}</h2>
-                        <p class="mt-1 max-w-[64ch] text-soft" data-text="invoice_scope">{{ __('home.invoice_scope') }}</p>
-                        <div class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
-                            <fieldset class="flex flex-wrap content-start gap-2">
-                                <legend class="mb-1 font-semibold" data-text="client">{{ __('home.client') }}</legend>
-                                <x-choice name="client" :value="InvoiceCondition::ClientIsBusiness->value" checked><span data-text="client_business">{{ __('home.client_business') }}</span></x-choice>
-                                <x-choice name="client" value=""><span data-text="client_private">{{ __('home.client_private') }}</span></x-choice>
-                            </fieldset>
-                            <fieldset class="flex flex-wrap content-start gap-2">
-                                <legend class="mb-1 font-semibold" data-text="sale">{{ __('home.sale') }}</legend>
-                                <x-choice name="sale" :value="InvoiceCondition::TvaCharged->value" checked><span data-text="sale_taxed">{{ __('home.sale_taxed') }}</span></x-choice>
-                                <x-choice name="sale" :value="InvoiceCondition::TvaExempt->value"><span data-text="sale_exempt">{{ __('home.sale_exempt') }}</span></x-choice>
-                            </fieldset>
-                            <fieldset class="flex flex-wrap content-start gap-2">
-                                <legend class="mb-1 font-semibold" data-text="trade_register">{{ __('home.trade_register') }}</legend>
-                                <x-choice name="trade_register" :value="InvoiceCondition::SellerInTradeRegister->value" checked><span data-text="yes">{{ __('home.yes') }}</span></x-choice>
-                                <x-choice name="trade_register" value=""><span data-text="no">{{ __('home.no') }}</span></x-choice>
-                            </fieldset>
-                        </div>
-                        <div class="mt-7 grid gap-x-14 gap-y-7 md:grid-cols-[1.15fr_1fr]">
-                            <fieldset>
-                                <legend class="mb-1 font-semibold" data-text="invoice_tick">{{ __('home.invoice_tick') }}</legend>
-                                @foreach($invoiceItems as $item)
-                                    <label class="flex min-h-11 cursor-pointer items-center gap-3 border-b border-(--rule) py-2 leading-snug" data-item="{{ $item['key'] }}">
-                                        <input type="checkbox" value="{{ $item['key'] }}" autocomplete="off" class="size-5 shrink-0 cursor-pointer accent-ink scheme-light">
-                                        <span>{{ $item['labels'][app()->getLocale()] }}</span>
-                                    </label>
-                                @endforeach
-                            </fieldset>
-                            <div class="self-start md:sticky md:top-6">
-                                <p class="text-xl font-bold leading-snug" id="invoice-message" aria-live="polite"></p>
-                                <p class="mt-1 text-soft" id="invoice-note"></p>
-                                <ul class="mt-2" id="missing-items"></ul>
-                            </div>
-                        </div>
+                        @include('tabs.invoice')
                     </div>
                 </div>
             </div>
@@ -207,6 +202,7 @@
     </div>
 </footer>
 
-<script type="application/json" id="page-data">@json(['texts' => $texts, 'banks' => $banks, 'invoiceItems' => $invoiceItems])</script>
+<script type="application/json" id="page-data">@json($pageData)</script>
+<div id="paper" lang="fr" dir="ltr"></div>
 </body>
 </html>

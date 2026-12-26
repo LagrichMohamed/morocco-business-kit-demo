@@ -1,9 +1,16 @@
 <?php
 
+use App\InvoiceField;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use LagrichMohamed\MoroccoBusinessKit\Ice;
+use LagrichMohamed\MoroccoBusinessKit\IncomeTaxWithholding;
+use LagrichMohamed\MoroccoBusinessKit\InvoiceCheck;
 use LagrichMohamed\MoroccoBusinessKit\InvoiceCondition;
 use LagrichMohamed\MoroccoBusinessKit\InvoiceItem;
+use LagrichMohamed\MoroccoBusinessKit\StampDuty;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
+use LagrichMohamed\MoroccoBusinessKit\TvaWithholding;
 
 beforeEach(fn () => $this->withoutVite());
 
@@ -68,28 +75,95 @@ it('offers the TVA rates of the kit', function () {
     }
 });
 
-it('shows every invoice item of the kit', function (InvoiceItem $item) {
-    $response = $this->get('/')
-        ->assertSee("type=\"checkbox\" value=\"{$item->value}\"", false)
-        ->assertSee($item->label('fr'));
+it('has a place on the invoice for every item of the kit', function (InvoiceItem $item) {
+    $this->get('/')
+        ->assertSee("data-item=\"{$item->value}\"", false)
+        ->assertViewHas('invoiceItems', fn (Collection $items) => $items->contains(
+            fn (array $field) => $field['key'] === $item->value
+                && $field['article'] === $item->article()
+                && $field['condition'] === $item->condition()?->value
+                && $field['labels'] === ['fr' => $item->label('fr'), 'en' => $item->label('en'), 'ar' => $item->label('ar')],
+        ));
+})->with(array_filter(InvoiceItem::cases(), fn (InvoiceItem $item) => $item !== InvoiceItem::Tva));
 
-    expect($response->viewData('invoiceItems'))->toContain([
-        'key' => $item->value,
-        'article' => $item->article(),
-        'condition' => $item->condition()?->value,
-        'labels' => ['fr' => $item->label('fr'), 'en' => $item->label('en'), 'ar' => $item->label('ar')],
+it('shows a plain text field for an item the page does not know', function () {
+    $data = $this->get('/')->original->getData();
+
+    $data['invoiceItems']->push([
+        ...$data['invoiceItems']->firstWhere('key', InvoiceItem::Payment->value),
+        'key' => 'brand_new',
+        'name' => 'Nouvelle mention',
     ]);
-})->with(InvoiceItem::cases());
+
+    expect(view('home', $data)->render())
+        ->toContain('Nouvelle mention')
+        ->toContain('id="invoice-brand_new" type="text"');
+});
+
+it('puts an unknown item at the end of the invoice, with the label of the kit', function () {
+    app('translator')->addLines(['invoice.names' => []], 'fr');
+
+    $payment = collect(InvoiceField::all())->firstWhere('key', InvoiceItem::Payment->value);
+
+    expect($payment['name'])->toBe(InvoiceItem::Payment->label('fr'))
+        ->and($payment['place'])->toBe('end')
+        ->and($payment['kind'])->toBe('text');
+});
+
+it('fills the example with made-up numbers only', function () {
+    $example = trans('invoice.example', locale: 'fr');
+
+    foreach (InvoiceItem::cases() as $item) {
+        if ($item->isIce()) {
+            expect($example[$item->value])->toStartWith('999')
+                ->and(Ice::tryFrom($example[$item->value]))->not->toBeNull();
+        }
+    }
+
+    $check = InvoiceCheck::for([
+        ...Arr::except($example, ['seller_address', 'exemption']),
+        'lines' => trans('invoice.example_lines', locale: 'fr'),
+        'tva' => '0.00',
+    ]);
+
+    expect($check->missing())->toBe([])
+        ->and($check->malformed())->toBe([]);
+});
+
+it('takes the withholding cases and the stamp duty from the kit', function () {
+    $response = $this->get('/');
+
+    foreach ([...IncomeTaxWithholding::cases(), ...TvaWithholding::cases()] as $case) {
+        $response->assertSee("value=\"{$case->value}\"", false)->assertSee($case->label('fr'));
+    }
+
+    $data = $response->viewData('pageData');
+
+    expect(array_column($data['withholdings']['income_tax'], 'rate', 'value'))->toBe(['company' => 5, 'individual' => 10])
+        ->and(array_column($data['withholdings']['tva'], 'article', 'value'))->toBe([
+            'with_certificate' => TvaWithholding::WithCertificate->article(),
+            'without_certificate' => TvaWithholding::WithoutCertificate->article(),
+        ])
+        ->and($data['stampDuty'])->toBe(['rate' => StampDuty::Rate, 'article' => StampDuty::Article]);
+});
+
+it('turns off autocomplete on every invoice field', function () {
+    preg_match_all('/<(?:input|select)[^>]*class="invoice-input[^>]*>/', $this->get('/')->content(), $fields);
+
+    expect($fields[0])->not->toBeEmpty()
+        ->each->toContain('autocomplete="off"');
+});
 
 it('lets visitors choose every invoice condition of the kit', function (InvoiceCondition $condition) {
     expect($this->get('/')->content())->toMatch("/type=\"radio\" name=\"[a-z_]+\" value=\"{$condition->value}\"/");
 })->with(InvoiceCondition::cases());
 
-it('says who the invoice list is not for, and what it does not prove', function () {
+it('says who the invoice is not for, and what it does not prove', function () {
     $this->get('/')->assertSee('auto-entrepreneurs')->assertSee('contribution professionnelle unique');
 
-    expect(trans('home.missing_none', locale: 'fr'))->toBe('Aucune mention ne manque dans cette liste.')
-        ->and(trans('home.missing_none_note', locale: 'fr'))->toBe('Cela ne prouve pas que la facture est conforme.');
+    $this->get('/')
+        ->assertSee('Cela ne prouve pas que la facture est conforme.')
+        ->assertSee('Rien n’est envoyé ni enregistré.');
 });
 
 it('invites visitors to suggest an idea', function () {

@@ -1,10 +1,11 @@
-import { missingItems, neededItems } from './invoice.js';
+import { createInvoiceTab } from './invoice-tab.js';
 import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
-import { calculateTva, formatAmount, parseAmount } from './tva.js';
+import { calculateStampDuty, calculateTva, calculateWithholding, formatAmount, parseAmount } from './tva.js';
 import { amountInWords } from './words.js';
 
 const element = (id) => document.getElementById(id);
-const { texts, banks, invoiceItems } = JSON.parse(element('page-data').textContent);
+const pageData = JSON.parse(element('page-data').textContent);
+const { texts, banks, withholdings, stampDuty } = pageData;
 
 const tabs = ['ice', 'rib', 'tva', 'invoice'];
 const sheetColors = {
@@ -22,6 +23,16 @@ let locale = storedLocale();
 let tab = 'ice';
 let hadOtherCharacters = false;
 let stampShown = '';
+
+const invoiceTab = createInvoiceTab({
+    items: pageData.invoiceItems,
+    example: pageData.invoiceExample,
+    exampleLines: pageData.invoiceExampleLines,
+    getLocale: () => locale,
+    getText: () => texts[locale],
+    fill,
+    messageFor,
+});
 
 function storedLocale() {
     try {
@@ -51,12 +62,12 @@ function setText(id, text) {
     }
 }
 
-function messageFor(state, digits) {
+function messageFor(type, state, digits) {
     const text = texts[locale];
-    const { length } = formats[tab];
+    const { length } = formats[type];
 
     if (state === 'ok') {
-        return text.ok[tab];
+        return text.ok[type];
     }
 
     if (state === 'typing') {
@@ -147,7 +158,7 @@ function renderNumber() {
     renderCells(state, digits);
     setText('number-label', text.label[tab]);
     setText('digit-count', fill(text.digit_count, { count: digits.length, total: formats[tab].length }));
-    setText('message', messageFor(state, digits));
+    setText('message', messageFor(tab, state, digits));
     element('message').style.color = ['bad', 'long', 'zero'].includes(state) ? 'var(--pen)' : '';
     setText('note', noteFor(state));
     element('official-check').hidden = tab !== 'ice' || state !== 'ok';
@@ -171,44 +182,32 @@ function renderTva() {
     const words = totals && amountInWords(totals.ttc);
 
     setText('total-words', words ? `Arrêtée la présente facture à la somme de ${words}.` : '');
+    renderExtras(totals);
 }
 
-function invoiceMessage(shown, missing) {
-    const text = texts[locale];
+function renderExtras(totals) {
+    const chosen = Object.fromEntries(Object.entries(withholdings).map(([tax, cases]) => {
+        const { value } = document.querySelector(`[name=withholding_${tax}]:checked`);
 
-    if (missing.length === 0) {
-        return text.missing_none;
+        return [tax, cases.find((item) => item.value === value)];
+    }));
+    const withheld = totals && calculateWithholding(totals, chosen.income_tax?.rate ?? 0, chosen.tva?.rate ?? 0);
+    const amounts = {
+        'withheld-income_tax': withheld?.incomeTax,
+        'withheld-tva': withheld?.tva,
+        'net-to-pay': withheld?.netToPay,
+        'stamp-duty': totals && calculateStampDuty(totals.ttc, stampDuty.rate),
+    };
+
+    for (const [id, amount] of Object.entries(amounts)) {
+        setText(id, totals ? formatAmount(amount) : '–');
     }
 
-    if (shown.length === 0) {
-        return text.invoice_empty;
+    for (const [tax, item] of Object.entries(chosen)) {
+        setText(`withheld-${tax}-source`, item ? `${item.rate} % · ${item.article}` : '');
     }
 
-    return missing.length === 1 ? text.missing_one : fill(text.missing_many, { count: missing.length });
-}
-
-function renderInvoice() {
-    const checkedValues = (type) =>
-        [...element('invoice-panel').querySelectorAll(`[type=${type}]:checked`)].map(({ value }) => value);
-    const conditions = checkedValues('radio');
-    const needed = neededItems(invoiceItems, conditions);
-    const shown = checkedValues('checkbox').filter((key) => needed.some((item) => item.key === key));
-    const missing = missingItems(invoiceItems, conditions, shown);
-    const listed = shown.length === 0 ? [] : missing;
-
-    for (const item of invoiceItems) {
-        const row = document.querySelector(`[data-item=${item.key}]`);
-
-        row.hidden = !needed.includes(item);
-        row.querySelector('span').textContent = item.labels[locale];
-    }
-
-    setText('invoice-message', invoiceMessage(shown, missing));
-    element('invoice-message').style.color = listed.length > 0 ? 'var(--pen)' : '';
-    setText('invoice-note', missing.length === 0 ? texts[locale].missing_none_note : '');
-    element('missing-items').innerHTML = listed
-        .map(({ labels, article }) => `<li class="border-b border-(--rule) py-2 leading-snug"><span class="block font-semibold">${labels[locale]}</span><bdi class="text-soft" lang="fr">${article}</bdi></li>`)
-        .join('');
+    setText('stamp-duty-source', `${stampDuty.rate.replace('.', ',')} % · ${stampDuty.article}`);
 }
 
 function renderTexts() {
@@ -217,6 +216,11 @@ function renderTexts() {
 
     document.querySelectorAll('[data-text]').forEach((node) => {
         node.textContent = texts[locale][node.dataset.text];
+    });
+    document.querySelectorAll('[data-withholding]').forEach((node) => {
+        const cases = Object.values(withholdings).flat();
+
+        node.textContent = cases.find(({ value }) => value === node.dataset.withholding).labels[locale];
     });
     document.querySelectorAll('[data-copy] button').forEach((button) => {
         button.ariaLabel = texts[locale].copy;
@@ -246,6 +250,7 @@ function renderSheets() {
     element('number-panel').hidden = !formats[tab];
     element('tva-panel').hidden = tab !== 'tva';
     element('invoice-panel').hidden = tab !== 'invoice';
+    document.body.dataset.tab = tab;
 }
 
 function render() {
@@ -259,7 +264,7 @@ function render() {
     }
 
     if (tab === 'invoice') {
-        renderInvoice();
+        invoiceTab.render();
 
         return;
     }
@@ -354,7 +359,6 @@ element('clear').addEventListener('click', () => {
 });
 
 element('tva-panel').addEventListener('input', renderTva);
-element('invoice-panel').addEventListener('input', renderInvoice);
 
 document.querySelectorAll('[data-copy]').forEach((line) => {
     const source = line.querySelector('[data-copy-source]');

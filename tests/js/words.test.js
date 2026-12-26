@@ -39,5 +39,5 @@ for (const [amount, words] of cases) {
 }
 
 test('has no words above 12 digits before the comma', () => {
-    assert.equal(amountInWords(parseAmount('1000000000000')), null);
+    assert.equal(amountInWords(100_000_000_000_000n), null);
 });

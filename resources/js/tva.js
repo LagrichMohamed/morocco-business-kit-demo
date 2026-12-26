@@ -1,7 +1,7 @@
-const divideHalfUp = (amount, divisor) => (2n * amount + divisor) / (2n * divisor);
+export const divideHalfUp = (amount, divisor) => (2n * amount + divisor) / (2n * divisor);
 
 export function parseAmount(input) {
-    const match = /^(\d{1,13})(?:[.,](\d{1,2}))?$/.exec(input.replace(/\s/g, ''));
+    const match = /^(\d{1,12})(?:[.,](\d{1,2}))?$/.exec(input.replace(/\s/g, ''));
 
     if (!match) {
         return null;
@@ -22,6 +22,17 @@ export function calculateTva(centimes, from, rate) {
     const ht = divideHalfUp(centimes * 100n, 100n + percent);
 
     return { ht, tva: centimes - ht, ttc: centimes };
+}
+
+export function calculateWithholding({ ht, tva, ttc }, incomeTaxRate, tvaRate) {
+    const incomeTaxWithheld = divideHalfUp(ht * BigInt(incomeTaxRate), 100n);
+    const tvaWithheld = divideHalfUp(tva * BigInt(tvaRate), 100n);
+
+    return { incomeTax: incomeTaxWithheld, tva: tvaWithheld, netToPay: ttc - incomeTaxWithheld - tvaWithheld };
+}
+
+export function calculateStampDuty(amount, rate) {
+    return divideHalfUp(amount * parseAmount(rate), 100n * 100n);
 }
 
 export function formatAmount(centimes) {

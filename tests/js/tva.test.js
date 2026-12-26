@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calculateTva, formatAmount, parseAmount } from '../../resources/js/tva.js';
+import { calculateStampDuty, calculateTva, calculateWithholding, formatAmount, parseAmount } from '../../resources/js/tva.js';
 
 const cases = [
     ['1000', 'ht', 20, 100000n, 20000n, 120000n],
@@ -23,8 +23,29 @@ test('accepts a comma and spaces in an amount', () => {
 });
 
 test('rejects invalid amounts', () => {
-    for (const amount of ['', '-1', '1.234', '1e3', 'abc', '1.', '12345678901234']) {
+    for (const amount of ['', '-1', '1.234', '1e3', 'abc', '1.', '1234567890123']) {
         assert.equal(parseAmount(amount), null, amount);
+    }
+});
+
+test('calculates withholding tax and the net to pay', () => {
+    const cases = [
+        ['10000', 5, 75, 50000n, 150000n, 1000000n],
+        ['10000', 10, 75, 100000n, 150000n, 950000n],
+        ['10000', 5, 100, 50000n, 200000n, 950000n],
+        ['10000', 0, 0, 0n, 0n, 1200000n],
+    ];
+
+    for (const [ht, incomeTaxRate, tvaRate, incomeTax, tva, netToPay] of cases) {
+        const totals = calculateTva(parseAmount(ht), 'ht', 20);
+
+        assert.deepEqual(calculateWithholding(totals, incomeTaxRate, tvaRate), { incomeTax, tva, netToPay });
+    }
+});
+
+test('calculates stamp duty on a cash payment', () => {
+    for (const [amount, duty] of [['50000.00', 12500n], ['1464.98', 366n], ['2.00', 1n], ['1.99', 0n]]) {
+        assert.equal(calculateStampDuty(parseAmount(amount), '0.25'), duty, amount);
     }
 });
 
