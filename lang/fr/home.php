@@ -28,6 +28,7 @@ return [
         'ice' => 'Cela ne prouve pas que l’entreprise existe.',
         'rib' => 'Cela ne prouve pas que le compte existe.',
     ],
+    'official_check' => 'Vérifier que l’entreprise existe sur le site officiel',
     'bad' => 'La clé ne correspond pas. Il y a une faute de frappe.',
     'bad_note' => 'Relisez le numéro chiffre par chiffre, l’erreur peut être n’importe où.',
     'long' => 'Ce numéro a :count chiffres, il en faut :total.',

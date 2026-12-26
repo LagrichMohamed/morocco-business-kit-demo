@@ -47,3 +47,9 @@ it('describes the page for search engines and shared links', function () {
 
     expect(getimagesize(public_path('og-image.png')))->toMatchArray([0 => 1200, 1 => 630]);
 });
+
+it('links to the official ICE portal without a number', function () {
+    $this->get('/')
+        ->assertSee('href="https://www.ice.gov.ma" target="_blank" rel="noopener noreferrer"', false)
+        ->assertSee('Vérifier que l’entreprise existe sur le site officiel');
+});

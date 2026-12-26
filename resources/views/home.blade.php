@@ -74,6 +74,7 @@
                             <div>
                                 <p class="max-w-[46ch] text-xl font-bold leading-snug" id="message" aria-live="polite"></p>
                                 <p class="mt-1 max-w-[56ch] text-soft" id="note"></p>
+                                <a id="official-check" hidden href="https://www.ice.gov.ma" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4" data-text="official_check">{{ __('home.official_check') }}</a>
                                 <dl class="mt-4 grid gap-2" id="bank-details"></dl>
                                 <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1">
                                     <x-text-button id="example-good" text="example_good" />

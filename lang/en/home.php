@@ -28,6 +28,7 @@ return [
         'ice' => 'This does not prove that the company exists.',
         'rib' => 'This does not prove that the account exists.',
     ],
+    'official_check' => 'Check that the company exists on the official site',
     'bad' => 'The key doesn’t match. There is a typo.',
     'bad_note' => 'Check the number digit by digit, because the mistake can be anywhere.',
     'long' => 'This number has :count digits, but it needs :total.',

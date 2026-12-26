@@ -143,6 +143,7 @@ function renderNumber() {
     setText('message', messageFor(state, digits));
     element('message').style.color = ['bad', 'long', 'zero'].includes(state) ? 'var(--pen)' : '';
     setText('note', noteFor(state));
+    element('official-check').hidden = tab !== 'ice' || state !== 'ok';
     renderBankDetails(state, digits);
     renderStamp(state, digits);
 }
