@@ -76,6 +76,12 @@ it('shows the icons under an address that skips old caches', function () {
     expect(getimagesize(public_path('apple-touch-icon.png')))->toMatchArray([0 => 180, 1 => 180]);
 });
 
+it('names the repository in the footer link', function () {
+    $this->get('/')
+        ->assertSee('href="https://github.com/LagrichMohamed/morocco-business-kit"', false)
+        ->assertSeeText('GitHub: LagrichMohamed/morocco-business-kit');
+});
+
 it('links to the official ICE portal without a number', function () {
     $this->get('/')
         ->assertSee('href="https://www.ice.gov.ma" target="_blank" rel="noopener noreferrer"', false)
