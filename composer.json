@@ -14,7 +14,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "lagrichmohamed/morocco-business-kit": "^0.2",
+        "lagrichmohamed/morocco-business-kit": ">=0.3 <1.0",
         "laravel/framework": "^13.17",
         "laravel/mcp": "^1.4"
     },
