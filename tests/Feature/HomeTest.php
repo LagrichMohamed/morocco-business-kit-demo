@@ -52,7 +52,7 @@ it('describes the page for search engines and shared links', function () {
     $this->get('/')
         ->assertSee("<title>{$title}</title>", false)
         ->assertSee('<meta property="og:title" content="'.$title.'">', false)
-        ->assertSee('<meta property="og:image" content="'.asset('og-image.png').'?v=3">', false)
+        ->assertSee('<meta property="og:image" content="'.asset('og-image.png').'?v=4">', false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
 
     expect(getimagesize(public_path('og-image.png')))->toMatchArray([0 => 1200, 1 => 630]);
