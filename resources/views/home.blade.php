@@ -107,8 +107,9 @@
                                 </fieldset>
                                 <fieldset class="flex flex-wrap gap-2">
                                     <legend class="mb-1 font-semibold" data-text="rate">{{ __('home.rate') }}</legend>
-                                    <x-choice name="rate" value="20" checked>20 %</x-choice>
-                                    <x-choice name="rate" value="10">10 %</x-choice>
+                                    @foreach($tvaRates as $rate)
+                                        <x-choice name="rate" :value="$rate->value" :checked="$loop->first">{{ $rate->value }} %</x-choice>
+                                    @endforeach
                                 </fieldset>
                             </div>
                             <div class="self-start">

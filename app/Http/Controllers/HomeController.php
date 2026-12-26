@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use LagrichMohamed\MoroccoBusinessKit\Bank;
+use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
 class HomeController
 {
@@ -14,6 +15,7 @@ class HomeController
                 ->mapWithKeys(fn (string $locale) => [$locale => trans('home', locale: $locale)]),
             'banks' => collect(Bank::cases())
                 ->mapWithKeys(fn (Bank $bank) => [$bank->value => $bank->label()]),
+            'tvaRates' => TvaRate::cases(),
         ]);
     }
 }
