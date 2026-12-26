@@ -12,14 +12,14 @@
     <meta property="og:url" content="{{ route('home') }}">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ __('home.lead') }}">
-    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image" content="{{ asset('og-image.png') }}?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Carnet de factures avec l’ICE d’exemple 999000001000075 et un tampon bleu « BIEN FORMÉ »">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ __('home.lead') }}">
-    <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+    <meta name="twitter:image" content="{{ asset('og-image.png') }}?v=2">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
