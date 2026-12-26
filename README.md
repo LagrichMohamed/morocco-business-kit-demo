@@ -1,13 +1,13 @@
 # Morocco Business Kit demo
 
-The demo site for [morocco-business-kit](https://github.com/LagrichMohamed/morocco-business-kit), a Laravel package for Moroccan businesses. Visitors can check an ICE or a RIB, calculate TVA, and tick what an invoice shows to see which required items are missing, in French, English or Arabic.
+The demo site for [morocco-business-kit](https://github.com/LagrichMohamed/morocco-business-kit), a Laravel package for Moroccan businesses. Visitors can check an ICE or a RIB, calculate TVA, withholding tax and stamp duty, and fill in an invoice that shows which required items are missing before they print it, in French, English or Arabic. The invoice itself is always in French.
 
 All example numbers are made up. "Well formed" does not mean that the company or account exists, and an invoice with nothing missing is not proven compliant. Nothing here is tax advice.
 
 ## Privacy
 
-- ICE, RIB and TVA checks run in the visitor's browser. No number is sent to the server.
-- The invoice tab is only a checklist. Visitors tick boxes, and never type or upload an invoice.
+- Every check and calculation runs in the visitor's browser. No number is sent to the server.
+- The invoice is never sent or saved. It exists only in the open page, and closing the page erases it. Visitors keep it by printing it or saving it as a PDF, with the browser's own print window.
 - There are no accounts, cookies or analytics. The chosen language is kept in the browser's local storage.
 - Fonts are served by the site itself.
 
@@ -34,7 +34,7 @@ Run `npm run dev` in a second terminal while you change the design.
 composer test
 ```
 
-These tests need Node.js too. One of them compares the ICE, RIB, TVA and words checks in the browser with the installed kit, so it fails when the kit changes and `resources/js` does not follow.
+These tests need Node.js too. One of them compares every check and calculation in the browser with the installed kit: ICE, RIB, TVA, amounts in words, invoice totals, missing items, withholding tax and stamp duty. It fails when the kit changes and `resources/js` does not follow.
 
 ## Update the kit
 
@@ -42,7 +42,7 @@ These tests need Node.js too. One of them compares the ICE, RIB, TVA and words c
 2. Run the tests: `composer test`
 3. Commit `composer.lock`, then deploy: `bash deploy.sh`
 
-The bank names, TVA rates and invoice items come from the kit, so a change there needs no change here. A new invoice condition also needs a choice on the invoice tab, and a test fails until it has one.
+The bank names, TVA rates, withholding cases, stamp duty rate and invoice items come from the kit, so a change there needs no change here. A new invoice item gets a plain text field at the end of the invoice. To give it a short name, add it to `lang/fr/invoice.php`. A new invoice condition needs a choice on the invoice tab, and a test fails until it has one.
 
 ## Deploy
 
