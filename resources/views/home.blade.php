@@ -200,7 +200,10 @@
 <footer class="gutter on-desk py-8">
     <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <p class="max-w-[62ch]" data-text="footer">{{ __('home.footer') }}</p>
-        <a class="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4" href="https://github.com/LagrichMohamed/morocco-business-kit">GitHub: LagrichMohamed</a>
+        <div class="flex flex-wrap items-center gap-x-8">
+            <a class="flex min-h-11 items-center underline underline-offset-4" href="https://github.com/LagrichMohamed/morocco-business-kit/issues/new?template=feature.yml" data-text="suggest_idea">{{ __('home.suggest_idea') }}</a>
+            <a class="flex min-h-11 items-center gap-2 font-bold underline underline-offset-4" href="https://github.com/LagrichMohamed/morocco-business-kit">GitHub: LagrichMohamed</a>
+        </div>
     </div>
 </footer>
 

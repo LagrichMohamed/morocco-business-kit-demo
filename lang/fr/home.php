@@ -77,4 +77,5 @@ return [
     'copy' => 'Copier',
     'copied' => 'Copié',
     'footer' => 'Tous les numéros d’exemple sont inventés. Ceci n’est pas un conseil fiscal.',
+    'suggest_idea' => 'Suggérer une idée',
 ];

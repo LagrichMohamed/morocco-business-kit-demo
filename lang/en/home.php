@@ -77,4 +77,5 @@ return [
     'copy' => 'Copy',
     'copied' => 'Copied',
     'footer' => 'Every example number is made up. This is not tax advice.',
+    'suggest_idea' => 'Suggest an idea',
 ];

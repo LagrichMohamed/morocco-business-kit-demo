@@ -91,3 +91,9 @@ it('says who the invoice list is not for, and what it does not prove', function 
     expect(trans('home.missing_none', locale: 'fr'))->toBe('Aucune mention ne manque dans cette liste.')
         ->and(trans('home.missing_none_note', locale: 'fr'))->toBe('Cela ne prouve pas que la facture est conforme.');
 });
+
+it('invites visitors to suggest an idea', function () {
+    $this->get('/')
+        ->assertSee('href="https://github.com/LagrichMohamed/morocco-business-kit/issues/new?template=feature.yml"', false)
+        ->assertSee('Suggérer une idée');
+});
