@@ -23,6 +23,7 @@ let locale = storedLocale();
 let tab = 'ice';
 let hadOtherCharacters = false;
 let stampShown = '';
+let selectOnClick = false;
 
 const invoiceTab = createInvoiceTab({
     items: pageData.invoiceItems,
@@ -328,6 +329,19 @@ input.addEventListener('input', (event) => {
     }
 
     renderNumber();
+});
+
+// The page opens with an example. The first click selects all of it, so typing or pasting replaces it.
+input.addEventListener('focus', () => {
+    selectOnClick = [formats[tab].good, formats[tab].bad].includes(numbers[tab]);
+});
+
+input.addEventListener('click', () => {
+    if (selectOnClick) {
+        input.select();
+    }
+
+    selectOnClick = false;
 });
 
 element('example-good').addEventListener('click', () => setNumber(formats[tab].good));
