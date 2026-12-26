@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7f7788b1f1e8dfb7823a238cf16c9307",
+    "content-hash": "769bd4cb140f8169dda2473e65b80100",
     "packages": [
         {
             "name": "brick/math",
@@ -1064,16 +1064,16 @@
         },
         {
             "name": "lagrichmohamed/morocco-business-kit",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/LagrichMohamed/morocco-business-kit.git",
-                "reference": "5720f7eb8293df68656b91b4a694d7afa3be56c7"
+                "reference": "e5c5f3f3d57769e1be9f0a93d65688c1df5b5779"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LagrichMohamed/morocco-business-kit/zipball/5720f7eb8293df68656b91b4a694d7afa3be56c7",
-                "reference": "5720f7eb8293df68656b91b4a694d7afa3be56c7",
+                "url": "https://api.github.com/repos/LagrichMohamed/morocco-business-kit/zipball/e5c5f3f3d57769e1be9f0a93d65688c1df5b5779",
+                "reference": "e5c5f3f3d57769e1be9f0a93d65688c1df5b5779",
                 "shasum": ""
             },
             "require": {
@@ -1130,9 +1130,9 @@
             ],
             "support": {
                 "issues": "https://github.com/LagrichMohamed/morocco-business-kit/issues",
-                "source": "https://github.com/LagrichMohamed/morocco-business-kit/tree/v0.1.0"
+                "source": "https://github.com/LagrichMohamed/morocco-business-kit/tree/v0.2.0"
             },
-            "time": "2026-12-25T21:34:56+00:00"
+            "time": "2026-12-26T00:00:34+00:00"
         },
         {
             "name": "laravel/framework",
