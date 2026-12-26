@@ -1064,16 +1064,16 @@
         },
         {
             "name": "lagrichmohamed/morocco-business-kit",
-            "version": "v0.3.0",
+            "version": "v0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/LagrichMohamed/morocco-business-kit.git",
-                "reference": "d790c1e38fdd836ba61547232f94d55b1c6b0a45"
+                "reference": "57abe61c56119a86ffee2fd4857bd001a18ea275"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LagrichMohamed/morocco-business-kit/zipball/d790c1e38fdd836ba61547232f94d55b1c6b0a45",
-                "reference": "d790c1e38fdd836ba61547232f94d55b1c6b0a45",
+                "url": "https://api.github.com/repos/LagrichMohamed/morocco-business-kit/zipball/57abe61c56119a86ffee2fd4857bd001a18ea275",
+                "reference": "57abe61c56119a86ffee2fd4857bd001a18ea275",
                 "shasum": ""
             },
             "require": {
@@ -1132,9 +1132,9 @@
             ],
             "support": {
                 "issues": "https://github.com/LagrichMohamed/morocco-business-kit/issues",
-                "source": "https://github.com/LagrichMohamed/morocco-business-kit/tree/v0.3.0"
+                "source": "https://github.com/LagrichMohamed/morocco-business-kit/tree/v0.3.1"
             },
-            "time": "2026-12-26T10:14:22+00:00"
+            "time": "2026-12-26T10:37:50+00:00"
         },
         {
             "name": "laravel/framework",
