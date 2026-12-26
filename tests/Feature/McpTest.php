@@ -83,3 +83,9 @@ it('counts each visitor separately', function () {
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
     callMcp('ping')->assertOk();
 });
+
+it('explains in words what is missing in a call', function () {
+    $text = callMcp('tools/call', ['name' => 'check-ice', 'arguments' => []])->assertOk()->json('result.content.0.text');
+
+    expect($text)->toBe('The ice field is required.');
+});
