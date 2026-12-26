@@ -8,6 +8,7 @@ All example numbers are made up. "Well formed" does not mean that the company or
 
 - Every check and calculation runs in the visitor's browser. No number is sent to the server.
 - The invoice is never sent or saved. It exists only in the open page, and closing the page erases it. Visitors keep it by printing it or saving it as a PDF, with the browser's own print window.
+- The seller can add a logo to the invoice. The image stays in the browser too, and is never uploaded.
 - There are no accounts, cookies or analytics. The chosen language is kept in the browser's local storage.
 - Fonts are served by the site itself.
 
