@@ -279,7 +279,6 @@ function setNumber(digits) {
 function openTab(name) {
     tab = name;
     hadOtherCharacters = false;
-    stampShown = '';
     render();
 }
 
