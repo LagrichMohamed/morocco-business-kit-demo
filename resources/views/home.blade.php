@@ -1,3 +1,4 @@
+@use(LagrichMohamed\MoroccoBusinessKit\InvoiceCondition)
 @php($title = 'Vérifier un ICE ou un RIB marocain | morocco-business-kit')
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="ltr">
@@ -50,15 +51,16 @@
 
         <div class="mt-8">
             <div class="flex gap-1 ps-0 md:ps-[84px]" role="tablist" id="tabs">
-                @foreach (['ice' => 'bg-white-sheet', 'rib' => 'bg-mint-sheet', 'tva' => 'bg-yellow-sheet'] as $tab => $background)
-                    <button type="button" role="tab" id="tab-{{ $tab }}" aria-controls="sheet" data-tab="{{ $tab }}" class="{{ $background }} text-ink narrow min-h-12 cursor-pointer rounded-t-md px-5 text-2xl font-extrabold md:px-8">{{ Str::upper($tab) }}</button>
+                @foreach (['ice' => 'bg-white-sheet', 'rib' => 'bg-mint-sheet', 'tva' => 'bg-yellow-sheet', 'invoice' => 'bg-kraft-sheet'] as $tab => $background)
+                    <button type="button" role="tab" id="tab-{{ $tab }}" aria-controls="sheet" data-tab="{{ $tab }}" class="{{ $background }} text-ink narrow min-h-12 cursor-pointer rounded-t-md px-3 text-2xl font-extrabold min-[420px]:px-5 md:px-8" data-text="tab_{{ $tab }}">{{ __("home.tab_{$tab}") }}</button>
                 @endforeach
             </div>
 
             <div class="book">
+                <div class="sheet-behind" id="sheet-last" style="transform: translate(15px, 21px)"></div>
                 <div class="sheet-behind" id="sheet-back" style="transform: translate(10px, 14px)"></div>
                 <div class="sheet-behind" id="sheet-middle" style="transform: translate(5px, 7px)"></div>
-                <div class="sheet text-ink bg-white-sheet" id="sheet" role="tabpanel">
+                <div class="sheet text-ink" id="sheet" role="tabpanel">
                     <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
                     <div id="number-panel">
@@ -123,6 +125,44 @@
                         </div>
                         <p class="mt-6 max-w-[64ch] text-soft" data-text="tva_note">{{ __('home.tva_note') }}</p>
                     </div>
+
+                    <div id="invoice-panel" hidden>
+                        <h2 class="narrow text-3xl font-extrabold" data-text="invoice_title">{{ __('home.invoice_title') }}</h2>
+                        <p class="mt-1 max-w-[64ch] text-soft" data-text="invoice_scope">{{ __('home.invoice_scope') }}</p>
+                        <div class="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+                            <fieldset class="flex flex-wrap content-start gap-2">
+                                <legend class="mb-1 font-semibold" data-text="client">{{ __('home.client') }}</legend>
+                                <x-choice name="client" :value="InvoiceCondition::ClientIsBusiness->value" checked><span data-text="client_business">{{ __('home.client_business') }}</span></x-choice>
+                                <x-choice name="client" value=""><span data-text="client_private">{{ __('home.client_private') }}</span></x-choice>
+                            </fieldset>
+                            <fieldset class="flex flex-wrap content-start gap-2">
+                                <legend class="mb-1 font-semibold" data-text="sale">{{ __('home.sale') }}</legend>
+                                <x-choice name="sale" :value="InvoiceCondition::TvaCharged->value" checked><span data-text="sale_taxed">{{ __('home.sale_taxed') }}</span></x-choice>
+                                <x-choice name="sale" :value="InvoiceCondition::TvaExempt->value"><span data-text="sale_exempt">{{ __('home.sale_exempt') }}</span></x-choice>
+                            </fieldset>
+                            <fieldset class="flex flex-wrap content-start gap-2">
+                                <legend class="mb-1 font-semibold" data-text="trade_register">{{ __('home.trade_register') }}</legend>
+                                <x-choice name="trade_register" :value="InvoiceCondition::SellerInTradeRegister->value" checked><span data-text="yes">{{ __('home.yes') }}</span></x-choice>
+                                <x-choice name="trade_register" value=""><span data-text="no">{{ __('home.no') }}</span></x-choice>
+                            </fieldset>
+                        </div>
+                        <div class="mt-7 grid gap-x-14 gap-y-7 md:grid-cols-[1.15fr_1fr]">
+                            <fieldset>
+                                <legend class="mb-1 font-semibold" data-text="invoice_tick">{{ __('home.invoice_tick') }}</legend>
+                                @foreach($invoiceItems as $item)
+                                    <label class="flex min-h-11 cursor-pointer items-center gap-3 border-b border-(--rule) py-2 leading-snug" data-item="{{ $item['key'] }}">
+                                        <input type="checkbox" value="{{ $item['key'] }}" autocomplete="off" class="size-5 shrink-0 cursor-pointer accent-ink scheme-light">
+                                        <span>{{ $item['labels'][app()->getLocale()] }}</span>
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                            <div class="self-start md:sticky md:top-6">
+                                <p class="text-xl font-bold leading-snug" id="invoice-message" aria-live="polite"></p>
+                                <p class="mt-1 text-soft" id="invoice-note"></p>
+                                <ul class="mt-2" id="missing-items"></ul>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -164,6 +204,6 @@
     </div>
 </footer>
 
-<script type="application/json" id="page-data">@json(['texts' => $texts, 'banks' => $banks])</script>
+<script type="application/json" id="page-data">@json(['texts' => $texts, 'banks' => $banks, 'invoiceItems' => $invoiceItems])</script>
 </body>
 </html>

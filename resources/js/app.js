@@ -1,12 +1,18 @@
+import { missingItems, neededItems } from './invoice.js';
 import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
 import { calculateTva, formatAmount, parseAmount } from './tva.js';
 import { amountInWords } from './words.js';
 
 const element = (id) => document.getElementById(id);
-const { texts, banks } = JSON.parse(element('page-data').textContent);
+const { texts, banks, invoiceItems } = JSON.parse(element('page-data').textContent);
 
-const tabs = ['ice', 'rib', 'tva'];
-const sheetColors = { ice: 'var(--white-sheet)', rib: 'var(--mint-sheet)', tva: 'var(--yellow-sheet)' };
+const tabs = ['ice', 'rib', 'tva', 'invoice'];
+const sheetColors = {
+    ice: 'var(--white-sheet)',
+    rib: 'var(--mint-sheet)',
+    tva: 'var(--yellow-sheet)',
+    invoice: 'var(--kraft-sheet)',
+};
 const longestInput = 34;
 
 const numbers = { ice: formats.ice.good, rib: formats.rib.good };
@@ -167,6 +173,44 @@ function renderTva() {
     setText('total-words', words ? `Arrêtée la présente facture à la somme de ${words}.` : '');
 }
 
+function invoiceMessage(shown, missing) {
+    const text = texts[locale];
+
+    if (missing.length === 0) {
+        return text.missing_none;
+    }
+
+    if (shown.length === 0) {
+        return text.invoice_empty;
+    }
+
+    return missing.length === 1 ? text.missing_one : fill(text.missing_many, { count: missing.length });
+}
+
+function renderInvoice() {
+    const checkedValues = (type) =>
+        [...element('invoice-panel').querySelectorAll(`[type=${type}]:checked`)].map(({ value }) => value);
+    const conditions = checkedValues('radio');
+    const needed = neededItems(invoiceItems, conditions);
+    const shown = checkedValues('checkbox').filter((key) => needed.some((item) => item.key === key));
+    const missing = missingItems(invoiceItems, conditions, shown);
+    const listed = shown.length === 0 ? [] : missing;
+
+    for (const item of invoiceItems) {
+        const row = document.querySelector(`[data-item=${item.key}]`);
+
+        row.hidden = !needed.includes(item);
+        row.querySelector('span').textContent = item.labels[locale];
+    }
+
+    setText('invoice-message', invoiceMessage(shown, missing));
+    element('invoice-message').style.color = listed.length > 0 ? 'var(--pen)' : '';
+    setText('invoice-note', missing.length === 0 ? texts[locale].missing_none_note : '');
+    element('missing-items').innerHTML = listed
+        .map(({ labels, article }) => `<li class="border-b border-(--rule) py-2 leading-snug"><span class="block font-semibold">${labels[locale]}</span><bdi class="text-soft" lang="fr">${article}</bdi></li>`)
+        .join('');
+}
+
 function renderTexts() {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -183,11 +227,12 @@ function renderTexts() {
 }
 
 function renderSheets() {
-    const [middle, back] = tabs.filter((name) => name !== tab);
+    const [middle, back, last] = tabs.filter((name) => name !== tab);
 
-    element('sheet').style.background = sheetColors[tab];
+    element('sheet').style.setProperty('--paper', sheetColors[tab]);
     element('sheet-middle').style.background = sheetColors[middle];
     element('sheet-back').style.background = sheetColors[back];
+    element('sheet-last').style.background = sheetColors[last];
     element('sheet').setAttribute('aria-labelledby', `tab-${tab}`);
 
     document.querySelectorAll('[data-tab]').forEach((button) => {
@@ -198,8 +243,9 @@ function renderSheets() {
         button.style.transform = isOpen ? '' : 'translateY(5px)';
     });
 
-    element('number-panel').hidden = tab === 'tva';
+    element('number-panel').hidden = !formats[tab];
     element('tva-panel').hidden = tab !== 'tva';
+    element('invoice-panel').hidden = tab !== 'invoice';
 }
 
 function render() {
@@ -208,6 +254,12 @@ function render() {
 
     if (tab === 'tva') {
         renderTva();
+
+        return;
+    }
+
+    if (tab === 'invoice') {
+        renderInvoice();
 
         return;
     }
@@ -302,6 +354,7 @@ element('clear').addEventListener('click', () => {
 });
 
 element('tva-panel').addEventListener('input', renderTva);
+element('invoice-panel').addEventListener('input', renderInvoice);
 
 document.querySelectorAll('[data-copy]').forEach((line) => {
     const source = line.querySelector('[data-copy-source]');

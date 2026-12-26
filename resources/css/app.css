@@ -13,6 +13,7 @@
     --color-white-sheet: var(--white-sheet);
     --color-mint-sheet: var(--mint-sheet);
     --color-yellow-sheet: var(--yellow-sheet);
+    --color-kraft-sheet: var(--kraft-sheet);
     --color-ink: var(--ink);
     --color-soft: var(--soft);
     --color-stamp: var(--stamp);
@@ -31,6 +32,7 @@
         --white-sheet: light-dark(#fefefb, #e8e9e4);
         --mint-sheet: light-dark(#cdebd6, #b3d3bd);
         --yellow-sheet: light-dark(#fbeeb0, #e4d694);
+        --kraft-sheet: light-dark(#e8d5b5, #d2ba94);
         --pen: light-dark(#b3140c, #8f0e08);
         --carbon: light-dark(#14265c, #0c1838);
         --oncarbon: #e6eeff;
@@ -98,7 +100,9 @@
 }
 
 .sheet {
+    --paper: var(--white-sheet);
     position: relative;
+    background: var(--paper);
     box-shadow: 0 18px 30px -18px #0009, 0 1px 0 #0003;
     padding-block: clamp(20px, 3vw, 34px);
     padding-inline: clamp(16px, 6vw, 84px) clamp(16px, 4vw, 44px);

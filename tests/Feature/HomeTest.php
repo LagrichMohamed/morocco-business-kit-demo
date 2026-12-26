@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Arr;
+use LagrichMohamed\MoroccoBusinessKit\InvoiceCondition;
+use LagrichMohamed\MoroccoBusinessKit\InvoiceItem;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
 beforeEach(fn () => $this->withoutVite());
@@ -64,4 +66,28 @@ it('offers the TVA rates of the kit', function () {
     foreach ($rates as $rate) {
         $this->get('/')->assertSee("name=\"rate\" value=\"{$rate->value}\"", false);
     }
+});
+
+it('shows every invoice item of the kit', function (InvoiceItem $item) {
+    $response = $this->get('/')
+        ->assertSee("type=\"checkbox\" value=\"{$item->value}\"", false)
+        ->assertSee($item->label('fr'));
+
+    expect($response->viewData('invoiceItems'))->toContain([
+        'key' => $item->value,
+        'article' => $item->article(),
+        'condition' => $item->condition()?->value,
+        'labels' => ['fr' => $item->label('fr'), 'en' => $item->label('en'), 'ar' => $item->label('ar')],
+    ]);
+})->with(InvoiceItem::cases());
+
+it('lets visitors choose every invoice condition of the kit', function (InvoiceCondition $condition) {
+    expect($this->get('/')->content())->toMatch("/type=\"radio\" name=\"[a-z_]+\" value=\"{$condition->value}\"/");
+})->with(InvoiceCondition::cases());
+
+it('says who the invoice list is not for, and what it does not prove', function () {
+    $this->get('/')->assertSee('auto-entrepreneurs')->assertSee('contribution professionnelle unique');
+
+    expect(trans('home.missing_none', locale: 'fr'))->toBe('Aucune mention ne manque dans cette liste.')
+        ->and(trans('home.missing_none_note', locale: 'fr'))->toBe('Cela ne prouve pas que la facture est conforme.');
 });
