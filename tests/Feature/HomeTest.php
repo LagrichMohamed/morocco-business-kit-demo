@@ -58,6 +58,15 @@ it('describes the page for search engines and shared links', function () {
     expect(getimagesize(public_path('og-image.png')))->toMatchArray([0 => 1200, 1 => 630]);
 });
 
+it('shows the icons under an address that skips old caches', function () {
+    $this->get('/')
+        ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'?v=2" sizes="32x32">', false)
+        ->assertSee('<link rel="icon" href="'.asset('favicon.svg').'?v=2" type="image/svg+xml">', false)
+        ->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'?v=2">', false);
+
+    expect(getimagesize(public_path('apple-touch-icon.png')))->toMatchArray([0 => 180, 1 => 180]);
+});
+
 it('links to the official ICE portal without a number', function () {
     $this->get('/')
         ->assertSee('href="https://www.ice.gov.ma" target="_blank" rel="noopener noreferrer"', false)
