@@ -2,16 +2,12 @@ export const formats = {
     ice: {
         length: 15,
         groups: [['company', 9], ['branch', 4], ['key', 2]],
-        rowWidth: 16.2,
-        narrowRowWidth: 9.1,
         good: '999000001000075',
         bad: '999000007000075',
     },
     rib: {
         length: 24,
         groups: [['bank', 3], ['city', 3], ['account', 16], ['key', 2]],
-        rowWidth: 25.7,
-        narrowRowWidth: 16.2,
         good: '007780000123456789012396',
         bad: '007780000123459789012396',
     },
