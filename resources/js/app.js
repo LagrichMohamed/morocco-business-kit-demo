@@ -1,5 +1,6 @@
 import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
 import { calculateTva, formatAmount, parseAmount } from './tva.js';
+import { amountInWords } from './words.js';
 
 const element = (id) => document.getElementById(id);
 const { texts, banks } = JSON.parse(element('page-data').textContent);
@@ -160,6 +161,10 @@ function renderTva() {
     for (const name of ['ht', 'tva', 'ttc']) {
         setText(`total-${name}`, totals ? formatAmount(totals[name]) : '–');
     }
+
+    const words = totals && amountInWords(totals.ttc);
+
+    setText('total-words', words ? `Arrêtée la présente facture à la somme de ${words}.` : '');
 }
 
 function renderTexts() {

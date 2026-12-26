@@ -108,10 +108,13 @@
                                     <x-choice name="rate" value="10">10 %</x-choice>
                                 </fieldset>
                             </div>
-                            <div class="self-start border-2 border-ink">
-                                <div class="flex items-baseline justify-between gap-4 border-b border-ink px-4 py-3"><span class="font-semibold">Total HT</span><output class="font-type text-2xl font-bold" id="total-ht" dir="ltr"></output></div>
-                                <div class="flex items-baseline justify-between gap-4 border-b border-ink px-4 py-3"><span class="font-semibold">TVA <span id="total-rate" dir="ltr"></span></span><output class="font-type text-2xl font-bold" id="total-tva" dir="ltr"></output></div>
-                                <div class="bg-ink text-yellow-sheet flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-4"><span class="font-bold">Total TTC</span><output class="font-type text-[clamp(28px,5vw,42px)] font-bold leading-none" id="total-ttc" dir="ltr"></output></div>
+                            <div class="self-start">
+                                <div class="border-2 border-ink">
+                                    <div class="flex items-baseline justify-between gap-4 border-b border-ink px-4 py-3"><span class="font-semibold">Total HT</span><output class="font-type text-2xl font-bold" id="total-ht" dir="ltr"></output></div>
+                                    <div class="flex items-baseline justify-between gap-4 border-b border-ink px-4 py-3"><span class="font-semibold">TVA <span id="total-rate" dir="ltr"></span></span><output class="font-type text-2xl font-bold" id="total-tva" dir="ltr"></output></div>
+                                    <div class="bg-ink text-yellow-sheet flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-4"><span class="font-bold">Total TTC</span><output class="font-type text-[clamp(28px,5vw,42px)] font-bold leading-none" id="total-ttc" dir="ltr"></output></div>
+                                </div>
+                                <p class="mt-4" id="total-words" lang="fr" dir="ltr"></p>
                             </div>
                         </div>
                         <p class="mt-6 max-w-[64ch] text-soft" data-text="tva_note">{{ __('home.tva_note') }}</p>
