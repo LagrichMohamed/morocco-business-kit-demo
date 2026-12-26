@@ -29,9 +29,12 @@
 <svg width="0" height="0" class="absolute" aria-hidden="true"><filter id="worn-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.3"/><feComposite in="d" operator="in"/></filter></svg>
 
 <header class="gutter on-desk pt-5">
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p class="font-bold">morocco-business-kit</p>
-        <div class="flex items-center gap-1" role="group" aria-label="Langue / Language / اللغة" id="languages">
+    <div class="flex items-center justify-between gap-x-3">
+        <picture>
+            <source srcset="{{ asset('logo-dark.svg') }}" media="(prefers-color-scheme: dark)">
+            <img src="{{ asset('logo-light.svg') }}" alt="Morocco Business Kit" width="237" height="34" class="h-auto min-w-0">
+        </picture>
+        <div class="flex shrink-0 items-center gap-1" role="group" aria-label="Langue / Language / اللغة" id="languages">
             @foreach (['fr' => 'FR', 'en' => 'EN', 'ar' => 'عربي'] as $locale => $name)
                 <button type="button" data-locale="{{ $locale }}" lang="{{ $locale }}" aria-pressed="{{ $locale === app()->getLocale() ? 'true' : 'false' }}" class="min-h-11 min-w-11 cursor-pointer px-2 aria-pressed:underline aria-pressed:font-bold underline-offset-4 decoration-2">{{ $name }}</button>
             @endforeach

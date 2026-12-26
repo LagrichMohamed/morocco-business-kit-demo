@@ -58,6 +58,15 @@ it('describes the page for search engines and shared links', function () {
     expect(getimagesize(public_path('og-image.png')))->toMatchArray([0 => 1200, 1 => 630]);
 });
 
+it('shows the logo for light and dark mode', function () {
+    $this->get('/')
+        ->assertSee('<source srcset="'.asset('logo-dark.svg').'" media="(prefers-color-scheme: dark)">', false)
+        ->assertSee('<img src="'.asset('logo-light.svg').'" alt="Morocco Business Kit" width="237" height="34"', false);
+
+    expect(public_path('logo-dark.svg'))->toBeFile()
+        ->and(public_path('logo-light.svg'))->toBeFile();
+});
+
 it('shows the icons under an address that skips old caches', function () {
     $this->get('/')
         ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'?v=2" sizes="32x32">', false)
