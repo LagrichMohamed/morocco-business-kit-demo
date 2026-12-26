@@ -29,6 +29,7 @@ return [
         'rib' => 'This does not prove that the account exists.',
     ],
     'official_check' => 'Check that the company exists on the official site',
+    'official_hint' => 'Click “Récupérer votre ICE”, then type the number in the ICE field.',
     'bad' => 'The key doesn’t match. There is a typo.',
     'bad_note' => 'Check the number digit by digit, because the mistake can be anywhere.',
     'long' => 'This number has :count digits, but it needs :total.',

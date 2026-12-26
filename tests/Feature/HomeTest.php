@@ -51,5 +51,6 @@ it('describes the page for search engines and shared links', function () {
 it('links to the official ICE portal without a number', function () {
     $this->get('/')
         ->assertSee('href="https://www.ice.gov.ma" target="_blank" rel="noopener noreferrer"', false)
-        ->assertSee('Vérifier que l’entreprise existe sur le site officiel');
+        ->assertSee('Vérifier que l’entreprise existe sur le site officiel')
+        ->assertSee('Cliquez sur « Récupérer votre ICE », puis tapez le numéro dans le champ ICE.');
 });
