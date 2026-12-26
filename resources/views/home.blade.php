@@ -193,6 +193,11 @@
                         @endproduction
                     </div>
                 </div>
+                <div class="mt-12 border-t border-oncarbon/40 pt-8">
+                    <h3 class="text-xl font-bold" data-text="odoo_title">{{ __('home.odoo_title') }}</h3>
+                    <p class="mt-3 max-w-[60ch]" data-text="odoo_text">{{ __('home.odoo_text') }}</p>
+                    <a class="mt-2 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4" href="https://github.com/LagrichMohamed/odoo-morocco" data-text="odoo_link">{{ __('home.odoo_link') }}</a>
+                </div>
             </div>
         </div>
     </section>

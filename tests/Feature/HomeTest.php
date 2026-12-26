@@ -190,6 +190,12 @@ it('says who the invoice is not for, and what it does not prove', function () {
         ->assertSee('Rien n’est envoyé ni enregistré.');
 });
 
+it('links to the Odoo module', function () {
+    $this->get('/')
+        ->assertSee('href="https://github.com/LagrichMohamed/odoo-morocco"', false)
+        ->assertSee('Vous utilisez Odoo ?');
+});
+
 it('invites visitors to suggest an idea', function () {
     $this->get('/')
         ->assertSee('href="https://github.com/LagrichMohamed/morocco-business-kit/issues/new?template=feature.yml"', false)
