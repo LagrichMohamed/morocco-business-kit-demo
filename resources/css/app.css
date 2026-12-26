@@ -326,6 +326,17 @@
         margin-top: 6mm;
     }
 
+    .paper-logo {
+        margin-bottom: 4mm;
+    }
+
+    .paper-logo img {
+        width: auto;
+        max-width: 70mm;
+        height: auto;
+        max-height: 22mm;
+    }
+
     .paper-top {
         display: grid;
         grid-template-columns: 1fr 1fr;

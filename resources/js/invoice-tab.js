@@ -1,4 +1,5 @@
 import { emptyFields, invoiceTotals, lineTotal, missingItems, neededItems, parseQuantity } from './invoice.js';
+import { createLogo } from './logo.js';
 import { cleanDigits, stateOf } from './numbers.js';
 import { drawPaper, totalRows } from './paper.js';
 import { formatAmount, parseAmount } from './tva.js';
@@ -13,6 +14,7 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
     const list = element('invoice-lines');
     const written = items.filter(({ kind }) => !['lines', 'calculated'].includes(kind));
     const withOtherCharacters = new Set();
+    const logo = createLogo(() => render());
     let marksMissing = false;
 
     const rows = () => [...list.children];
@@ -41,7 +43,9 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
     const isUntouched = (line) => emptyFields(line).length === 3;
 
     function isEmpty({ values, lines }) {
-        return [...Object.values(values), field('seller_address').value].every((value) => value.trim() === '') && lines.every(isUntouched);
+        const texts = [...Object.values(values), field('seller_address').value];
+
+        return logo.image() === null && texts.every((value) => value.trim() === '') && lines.every(isUntouched);
     }
 
     function mark(node, text, article = '') {
@@ -87,6 +91,26 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
                 mark(element(`mark-${item.key}`), problem);
             }
         }
+    }
+
+    function renderLogo() {
+        const image = logo.image();
+        const preview = element('invoice-logo-preview');
+        const label = field('logo').closest('label');
+
+        if (image) {
+            preview.src = image.src;
+        } else {
+            preview.removeAttribute('src');
+        }
+
+        preview.hidden = !image;
+        label.lang = getLocale();
+        label.querySelector('[data-text=logo_choose]').hidden = image !== null;
+        label.querySelector('[data-text=logo_change]').hidden = image === null;
+        element('invoice-logo-remove').lang = getLocale();
+        element('invoice-logo-remove').hidden = !image;
+        mark(element('mark-logo'), logo.hasFailed() ? getText().logo_error : '');
     }
 
     function renderLine(row, line) {
@@ -159,6 +183,7 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
         const linesItem = items.find(({ kind }) => kind === 'lines');
         const isBlank = isEmpty(invoice);
 
+        renderLogo();
         renderFields(needed, missing, invoice);
         rows().forEach((row, index) => renderLine(row, invoice.lines[index]));
 
@@ -195,6 +220,7 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
 
         list.replaceChildren();
         lines.forEach(addLine);
+        logo.remove();
         withOtherCharacters.clear();
         marksMissing = false;
         render();
@@ -208,6 +234,7 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
         drawPaper(element('paper'), {
             items: neededItems(items, conditions()),
             values,
+            logo: logo.image(),
             sellerAddress: field('seller_address').value.trim(),
             lines: filled.length > 0 ? filled : lines,
             totals: filled.length > 0 ? totals : null,
@@ -216,7 +243,9 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
         });
     }
 
-    function print() {
+    async function print() {
+        await logo.whenReady();
+
         const title = document.title;
         const [number] = written.filter(({ place }) => place === 'heading');
 
@@ -248,6 +277,23 @@ export function createInvoiceTab({ items, example, exampleLines, getLocale, getT
     panel.addEventListener('input', (event) => {
         cleanIce(event.target);
         render();
+    });
+
+    field('logo').addEventListener('change', ({ target }) => {
+        const [file] = target.files;
+
+        // Emptied, so that the same file can be chosen again.
+        target.value = '';
+
+        if (file) {
+            logo.choose(file);
+        }
+    });
+
+    element('invoice-logo-remove').addEventListener('click', () => {
+        logo.remove();
+        render();
+        field('logo').focus();
     });
 
     list.addEventListener('click', (event) => {

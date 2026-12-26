@@ -60,14 +60,14 @@ export function totalRows(totals, showsRates) {
     ];
 }
 
-export function drawPaper(paper, { items, values, sellerAddress, lines, totals, showsRates, words }) {
+export function drawPaper(paper, { items, values, logo, sellerAddress, lines, totals, showsRates, words }) {
     const at = (place) => items.filter((item) => item.place === place);
 
     paper.replaceChildren(
         make(
             'div',
             'paper-top',
-            make('section', '', make('h2', '', 'Vendeur'), details(
+            make('section', '', ...(logo ? [make('div', 'paper-logo', logo)] : []), make('h2', '', 'Vendeur'), details(
                 [...at('seller').slice(0, 1), ...(sellerAddress ? [{ key: 'seller_address', name: 'Adresse' }] : []), ...at('seller').slice(1)],
                 { ...values, seller_address: sellerAddress },
             )),

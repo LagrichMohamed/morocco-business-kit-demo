@@ -33,6 +33,19 @@
     <div class="grid gap-x-10 gap-y-6 md:grid-cols-2">
         <fieldset class="grid content-start gap-3">
             <legend class="mb-2 font-bold">Vendeur</legend>
+            <div role="group" aria-labelledby="invoice-logo-name">
+                <p class="text-[14px] text-soft" id="invoice-logo-name">Logo (facultatif)</p>
+                <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <img id="invoice-logo-preview" alt="" class="h-16 w-36 bg-white object-contain p-1.5" hidden>
+                    <label class="has-focus-visible:outline-3 flex min-h-11 cursor-pointer items-center border-2 border-ink px-4 font-bold">
+                        <input class="sr-only" type="file" id="invoice-logo" accept="image/png,image/jpeg,image/svg+xml" autocomplete="off" aria-describedby="mark-logo">
+                        <span data-text="logo_choose">{{ __('home.logo_choose') }}</span>
+                        <span data-text="logo_change" hidden>{{ __('home.logo_change') }}</span>
+                    </label>
+                    <x-text-button id="invoice-logo-remove" text="logo_remove" hidden />
+                </div>
+                <div aria-live="polite"><p class="mark mt-1" id="mark-logo" dir="auto"></p></div>
+            </div>
             @foreach($fields['seller'] as $item)
                 <x-invoice-field :$item />
                 @if($item['key'] === InvoiceItem::SellerName->value)
