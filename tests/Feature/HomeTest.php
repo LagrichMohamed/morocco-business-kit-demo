@@ -171,3 +171,9 @@ it('invites visitors to suggest an idea', function () {
         ->assertSee('href="https://github.com/LagrichMohamed/morocco-business-kit/issues/new?template=feature.yml"', false)
         ->assertSee('Suggérer une idée');
 });
+
+it('has one real field for the ICE or RIB', function () {
+    $this->get('/')
+        ->assertSee('<input id="number" type="text" inputmode="numeric"', false)
+        ->assertDontSee('opacity-0');
+});

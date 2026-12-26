@@ -17,7 +17,7 @@ return [
         'city' => 'city',
         'account' => 'account',
     ],
-    'empty' => 'Type your number in the boxes.',
+    'empty' => 'Type or paste your number.',
     'typing_one' => 'One digit to go.',
     'typing_many' => ':count digits to go.',
     'ok' => [

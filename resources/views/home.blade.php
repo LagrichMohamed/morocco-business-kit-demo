@@ -67,9 +67,11 @@
                             <label for="number" class="narrow text-3xl font-extrabold" id="number-label">{{ __('home.label.ice') }}</label>
                             <span class="text-soft" id="digit-count"></span>
                         </div>
-                        <div class="cells-container relative mt-5" dir="ltr">
-                            <div class="cells" id="cells" aria-hidden="true"></div>
-                            <input id="number" inputmode="numeric" autocomplete="off" spellcheck="false" class="pointer-events-none absolute inset-0 h-full w-full text-[16px] opacity-0" aria-describedby="message">
+                        <div class="number-field mt-4" dir="ltr">
+                            <div class="number-line" id="number-line">
+                                <input id="number" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" class="number-input" aria-describedby="message note">
+                                <div class="number-groups" id="number-groups" aria-hidden="true"></div>
+                            </div>
                         </div>
                         <div class="mt-7 grid items-center gap-6 md:min-h-[176px] md:grid-cols-[1fr_auto]">
                             <div>

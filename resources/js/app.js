@@ -1,5 +1,6 @@
 import { createInvoiceTab } from './invoice-tab.js';
-import { cleanDigits, formats, ibanFor, stateOf } from './numbers.js';
+import { caretAfter, groupDigits, readEdit } from './number-field.js';
+import { formats, ibanFor, stateOf } from './numbers.js';
 import { calculateStampDuty, calculateTva, calculateWithholding, formatAmount, parseAmount } from './tva.js';
 import { amountInWords } from './words.js';
 
@@ -14,7 +15,6 @@ const sheetColors = {
     tva: 'var(--yellow-sheet)',
     invoice: 'var(--kraft-sheet)',
 };
-const longestInput = 34;
 
 const numbers = { ice: formats.ice.good, rib: formats.rib.good };
 const input = element('number');
@@ -103,22 +103,14 @@ function stampSvg(title, key) {
     return `<svg viewBox="0 0 300 140" class="stamp h-auto w-full" role="img" aria-label="${title}"><g filter="url(#worn-ink)" fill="none" stroke="currentColor"><rect x="6" y="6" width="288" height="128" rx="10" stroke-width="6"/><rect x="16" y="16" width="268" height="108" rx="4" stroke-width="2"/><g fill="currentColor" stroke="none" text-anchor="middle" font-family="Archivo Variable,Cairo Variable,sans-serif"><text x="150" y="76" font-size="${locale === 'ar' ? 40 : 50}" font-weight="900" style="font-variation-settings:'wdth' 62;font-stretch:62%">${title}</text><path d="M34 90h232v2H34z"/><text x="150" y="113" font-size="17" font-weight="700">${key}</text></g></g></svg>`;
 }
 
-function renderCells(state, digits) {
-    const { groups, length, rowWidth, narrowRowWidth } = formats[tab];
-    const isFocused = document.activeElement === input;
-    const active = isFocused ? Math.min(input.selectionStart ?? digits.length, length - 1) : -1;
-    let index = 0;
+function renderGroups(state) {
+    const { groups, length } = formats[tab];
 
-    element('cells').style.cssText = `--row-width:${rowWidth};--narrow-row-width:${narrowRowWidth}`;
-    element('cells').innerHTML = groups.map(([name, size]) => {
-        const cells = Array.from({ length: size }, () => {
-            const position = index++;
-
-            return `<span class="cell${position === active ? ' is-active' : ''}" data-index="${position}">${digits[position] ?? ''}</span>`;
-        }).join('');
+    element('number-line').style.setProperty('--characters', length + groups.length - 1);
+    element('number-groups').innerHTML = groups.map(([name, size]) => {
         const circle = name === 'key' && state === 'bad' ? penCircle : '';
 
-        return `<div class="cell-group"><div class="cell-row">${cells}${circle}</div><span class="text-soft text-center text-[14px]" lang="${locale}">${texts[locale].groups[name]}</span></div>`;
+        return `<div class="number-group" style="--digits:${size}"><div class="number-group-line">${circle}</div><span lang="${locale}">${texts[locale].groups[name]}</span></div>`;
     }).join('');
 }
 
@@ -155,7 +147,8 @@ function renderNumber() {
     const digits = numbers[tab];
     const state = stateOf(tab, digits);
 
-    renderCells(state, digits);
+    renderGroups(state);
+    input.ariaInvalid = String(['bad', 'long', 'zero'].includes(state));
     setText('number-label', text.label[tab]);
     setText('digit-count', fill(text.digit_count, { count: digits.length, total: formats[tab].length }));
     setText('message', messageFor(tab, state, digits));
@@ -269,14 +262,14 @@ function render() {
         return;
     }
 
-    input.value = numbers[tab];
+    input.value = groupDigits(tab, numbers[tab]);
     renderNumber();
 }
 
 function setNumber(digits) {
     numbers[tab] = digits;
     hadOtherCharacters = false;
-    input.value = digits;
+    input.value = groupDigits(tab, digits);
     renderNumber();
 }
 
@@ -320,35 +313,21 @@ element('tabs').addEventListener('keydown', (event) => {
     element(`tab-${tab}`).focus();
 });
 
-input.addEventListener('input', () => {
-    const typed = input.value;
-    const cleaned = cleanDigits(typed);
-    const cursor = cleanDigits(typed.slice(0, input.selectionStart)).digits.length;
+input.addEventListener('input', (event) => {
+    const edit = readEdit(numbers[tab], input.value, input.selectionStart, event.inputType);
+    const grouped = groupDigits(tab, edit.digits);
 
-    numbers[tab] = cleaned.digits.slice(0, longestInput);
-    hadOtherCharacters = cleaned.hadOtherCharacters;
-    input.value = numbers[tab];
-    input.setSelectionRange(cursor, cursor);
-    renderNumber();
-});
+    numbers[tab] = edit.digits;
+    hadOtherCharacters = edit.hadOtherCharacters;
 
-input.addEventListener('focus', renderNumber);
-input.addEventListener('blur', renderNumber);
-document.addEventListener('selectionchange', () => {
-    if (document.activeElement === input) {
-        renderNumber();
+    if (input.value !== grouped) {
+        const caret = caretAfter(grouped, edit.before);
+
+        input.value = grouped;
+        input.setSelectionRange(caret, caret);
     }
-});
 
-element('cells').addEventListener('mousedown', (event) => {
-    event.preventDefault();
-
-    const cell = event.target.closest('[data-index]');
-    const end = numbers[tab].length;
-    const start = cell ? Math.min(Number(cell.dataset.index), end) : end;
-
-    input.focus();
-    input.setSelectionRange(start, Math.min(start + 1, end));
+    renderNumber();
 });
 
 element('example-good').addEventListener('click', () => setNumber(formats[tab].good));

@@ -17,7 +17,7 @@ return [
         'city' => 'ville',
         'account' => 'compte',
     ],
-    'empty' => 'Tapez votre numéro dans les cases.',
+    'empty' => 'Tapez ou collez votre numéro.',
     'typing_one' => 'Encore un chiffre.',
     'typing_many' => 'Encore :count chiffres.',
     'ok' => [
